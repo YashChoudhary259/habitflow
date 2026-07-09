@@ -1,8 +1,16 @@
 import React, { useMemo } from 'react';
+import { motion } from 'framer-motion';
 import { Trophy, TrendingUp, CheckCircle, Activity, Award } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { getLocalDateString, addDays, formatLocalDate } from '../utils/dateHelpers';
 import { calculateLongestStreak } from '../utils/streakHelpers';
+import {
+  staggerContainer,
+  scaleInItem,
+  fadeUpItem,
+  viewportOnce,
+  hoverLift,
+} from '../utils/motionPresets';
 
 /**
  * StatsPanel Component
@@ -140,19 +148,31 @@ export default function StatsPanel({ habits }) {
   return (
     <div className="space-y-6">
       {/* Stats Summary Grid */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <motion.div
+        variants={staggerContainer(0.1)}
+        initial="hidden"
+        whileInView="show"
+        viewport={viewportOnce}
+        className="grid grid-cols-2 lg:grid-cols-4 gap-4"
+      >
         {metricCards.map((card, i) => (
-          <div
+          <motion.div
             key={i}
-            className={`border rounded-2xl p-5 bg-white dark:bg-slate-900 flex flex-col justify-between shadow-sm relative overflow-hidden transition-all duration-200 border-slate-200 dark:border-slate-800`}
+            variants={scaleInItem}
+            whileHover={hoverLift}
+            className={`border rounded-2xl p-5 bg-white dark:bg-slate-900 flex flex-col justify-between shadow-sm relative overflow-hidden border-slate-200 dark:border-slate-800`}
           >
             <div className="flex justify-between items-start mb-2">
               <span className="text-xs font-semibold text-slate-450 dark:text-slate-500 uppercase tracking-wider">
                 {card.title}
               </span>
-              <div className={`p-1.5 rounded-lg ${card.color}`}>
+              <motion.div
+                whileHover={{ rotate: 12, scale: 1.15 }}
+                transition={{ type: 'spring', stiffness: 400, damping: 15 }}
+                className={`p-1.5 rounded-lg ${card.color}`}
+              >
                 <card.icon className="h-4.5 w-4.5" />
-              </div>
+              </motion.div>
             </div>
             <div>
               <h4 className={`text-xl sm:text-2xl font-black text-slate-900 dark:text-white mb-0.5 tracking-tight ${card.truncate ? 'truncate max-w-[150px] sm:max-w-none' : ''}`}>
@@ -162,12 +182,17 @@ export default function StatsPanel({ habits }) {
                 {card.description}
               </p>
             </div>
-          </div>
+          </motion.div>
         ))}
-      </div>
+      </motion.div>
 
       {/* Chart Section */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+      <motion.div
+        variants={fadeUpItem}
+        initial="hidden"
+        whileInView="show"
+        viewport={viewportOnce}
+        className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
         <div className="flex items-center gap-2 mb-6">
           <div className="p-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400">
             <TrendingUp className="h-5 w-5" />
@@ -231,7 +256,7 @@ export default function StatsPanel({ habits }) {
             </ResponsiveContainer>
           )}
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }

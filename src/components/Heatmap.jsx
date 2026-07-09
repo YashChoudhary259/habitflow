@@ -1,6 +1,8 @@
 import React, { useMemo } from 'react';
+import { motion } from 'framer-motion';
 import { getLocalDateString, formatLocalDate } from '../utils/dateHelpers';
 import { Calendar, Info } from 'lucide-react';
+import { staggerContainer, popItem, viewportOnce } from '../utils/motionPresets';
 
 /**
  * GitHub-style Contribution Heatmap
@@ -83,7 +85,12 @@ export default function Heatmap({ habits }) {
   const todayStr = getLocalDateString();
 
   return (
-    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+    <motion.div
+      initial={{ opacity: 0, y: 30, filter: 'blur(6px)' }}
+      whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+      viewport={viewportOnce}
+      transition={{ type: 'spring', stiffness: 120, damping: 18, mass: 0.6 }}
+      className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
       {/* Title */}
       <div className="flex items-center gap-2 mb-6">
         <div className="p-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400">
@@ -128,7 +135,13 @@ export default function Heatmap({ habits }) {
           </div>
 
           {/* Grid columns */}
-          <div className="flex gap-1.5">
+          <motion.div
+            variants={staggerContainer(0.03, 0)}
+            initial="hidden"
+            whileInView="show"
+            viewport={viewportOnce}
+            className="flex gap-1.5"
+          >
             {weeks.map((week, colIndex) => (
               <div key={colIndex} className="flex flex-col gap-1.5 flex-shrink-0">
                 {week.map((dateStr) => {
@@ -137,8 +150,11 @@ export default function Heatmap({ habits }) {
                   const isToday = dateStr === todayStr;
 
                   return (
-                    <div
+                    <motion.div
                       key={dateStr}
+                      variants={popItem}
+                      whileHover={{ scale: 1.4, zIndex: 20 }}
+                      transition={{ type: 'spring', stiffness: 500, damping: 20 }}
                       className={`group relative h-3.5 w-3.5 rounded-[3px] transition-colors cursor-pointer ${intensityClass} ${isToday ? 'ring-2 ring-slate-400 dark:ring-slate-500 ring-offset-1 dark:ring-offset-slate-900' : ''
                         }`}
                     >
@@ -153,12 +169,12 @@ export default function Heatmap({ habits }) {
                         {/* Tooltip caret */}
                         <div className="w-2 h-2 bg-slate-900 dark:bg-slate-800 rotate-45 -mt-1" />
                       </div>
-                    </div>
+                    </motion.div>
                   );
                 })}
               </div>
             ))}
-          </div>
+          </motion.div>
         </div>
       </div>
 
@@ -180,6 +196,6 @@ export default function Heatmap({ habits }) {
           <span>More</span>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }
