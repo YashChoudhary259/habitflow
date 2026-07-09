@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import HabitCard from './HabitCard';
 import { Search, Plus, ClipboardList } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { staggerContainer, scaleInItem, springSnappy } from '../utils/motionPresets';
 
 const CATEGORIES = ['All', 'Fitness', 'Mind', 'Productivity', 'Nutrition', 'Lifestyle'];
 
@@ -75,26 +76,35 @@ export default function HabitList({ habits, onToggleComplete, onEdit, onDelete, 
         </button>
       </div>
 
-      <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-none -mx-4 px-4 sm:mx-0 sm:px-0">
+      <motion.div
+        variants={staggerContainer(0.06)}
+        initial="hidden"
+        animate="show"
+        className="flex gap-2 overflow-x-auto pb-2 scrollbar-none -mx-4 px-4 sm:mx-0 sm:px-0"
+      >
         {CATEGORIES.map((cat) => (
-          <button
+          <motion.button
             key={cat}
+            variants={scaleInItem}
+            whileHover={{ scale: 1.06, y: -2 }}
+            whileTap={{ scale: 0.95 }}
+            transition={springSnappy}
             onClick={() => setSelectedCategory(cat)}
-            className={`px-4 py-1.5 rounded-full text-sm font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer border ${
+            className={`px-4 py-1.5 rounded-full text-sm font-semibold whitespace-nowrap cursor-pointer border ${
               selectedCategory === cat
                 ? 'bg-slate-900 dark:bg-slate-100 border-slate-900 dark:border-slate-100 text-white dark:text-slate-900 shadow-sm'
                 : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700'
             }`}
           >
             {cat}
-          </button>
+          </motion.button>
         ))}
-      </div>
+      </motion.div>
 
       <div className="space-y-4">
         <AnimatePresence mode="popLayout">
           {filteredHabits.length > 0 ? (
-            filteredHabits.map((habit) => {
+            filteredHabits.map((habit, index) => {
               const isCompletedToday = habit.completedDates.includes(todayStr);
               return (
                 <HabitCard
@@ -105,6 +115,7 @@ export default function HabitList({ habits, onToggleComplete, onEdit, onDelete, 
                   onDelete={onDelete}
                   onArchive={onArchive}
                   isCompletedToday={isCompletedToday}
+                  index={index}
                 />
               );
             })

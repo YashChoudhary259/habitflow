@@ -51,7 +51,7 @@ const COLOR_MAP = {
   }
 };
 
-export default function HabitCard({ habit, onToggleComplete, onEdit, onDelete, onArchive, isCompletedToday }) {
+export default function HabitCard({ habit, onToggleComplete, onEdit, onDelete, onArchive, isCompletedToday, index = 0 }) {
   const currentStreak = calculateCurrentStreak(habit.completedDates);
   const longestStreak = calculateLongestStreak(habit.completedDates);
   const themeStyles = COLOR_MAP[habit.color] || COLOR_MAP.emerald;
@@ -59,9 +59,12 @@ export default function HabitCard({ habit, onToggleComplete, onEdit, onDelete, o
   return (
     <motion.div
       layout
-      whileHover={!habit.isArchived ? { y: -4, boxShadow: '0 12px 20px -8px rgba(0, 0, 0, 0.08)' } : {}}
-      transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-      className={`relative overflow-hidden rounded-2xl border bg-white dark:bg-slate-900 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-all duration-200 ${
+      initial={{ opacity: 0, y: 24, scale: 0.97, filter: 'blur(4px)' }}
+      animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+      exit={{ opacity: 0, x: -24, scale: 0.95, filter: 'blur(4px)' }}
+      transition={{ type: 'spring', stiffness: 260, damping: 22, delay: Math.min(index * 0.06, 0.4) }}
+      whileHover={!habit.isArchived ? { y: -5, scale: 1.01, boxShadow: '0 18px 32px -14px rgba(15, 23, 42, 0.25)' } : {}}
+      className={`relative overflow-hidden rounded-2xl border bg-white dark:bg-slate-900 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 ${
         habit.isArchived 
           ? 'border-slate-200 dark:border-slate-800 opacity-60 grayscale' 
           : `${themeStyles.border} ${themeStyles.bg} ${themeStyles.hover}`
@@ -146,16 +149,20 @@ export default function HabitCard({ habit, onToggleComplete, onEdit, onDelete, o
 
         <div className="flex items-center gap-2">
           {!habit.isArchived && (
-            <button
+            <motion.button
+              whileHover={{ scale: 1.15, rotate: -8 }}
+              whileTap={{ scale: 0.9 }}
               onClick={() => onEdit(habit)}
               className="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
               title="Edit Habit"
             >
               <Edit2 className="h-4 w-4" />
-            </button>
+            </motion.button>
           )}
 
-          <button
+          <motion.button
+            whileHover={{ scale: 1.15, rotate: 8 }}
+            whileTap={{ scale: 0.9 }}
             onClick={() => onArchive(habit.id)}
             className={`p-2 rounded-xl transition-colors ${
               habit.isArchived
@@ -165,15 +172,17 @@ export default function HabitCard({ habit, onToggleComplete, onEdit, onDelete, o
             title={habit.isArchived ? 'Unarchive Habit' : 'Archive Habit'}
           >
             {habit.isArchived ? <ArchiveRestore className="h-4 w-4" /> : <Archive className="h-4 w-4" />}
-          </button>
+          </motion.button>
 
-          <button
+          <motion.button
+            whileHover={{ scale: 1.15, rotate: -8 }}
+            whileTap={{ scale: 0.9 }}
             onClick={() => onDelete(habit.id)}
             className="p-2 rounded-xl text-slate-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/20 transition-colors"
             title="Delete Habit"
           >
             <Trash2 className="h-4 w-4" />
-          </button>
+          </motion.button>
         </div>
       </div>
     </motion.div>

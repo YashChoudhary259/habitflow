@@ -1,8 +1,17 @@
 import React, { useState } from 'react';
+import { motion } from 'framer-motion';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { getLocalDateString, addDays, formatLocalDate } from './utils/dateHelpers';
 import { Sparkles, Calendar as CalendarIcon, Download, Upload } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import {
+  staggerContainer,
+  fadeUpItem,
+  scaleInItem,
+  slideInItem,
+  viewportOnce,
+  springSnappy,
+} from './utils/motionPresets';
 import ThemeToggle from './components/ThemeToggle';
 import HabitList from './components/HabitList';
 import StatsPanel from './components/StatsPanel';
@@ -191,12 +200,21 @@ export default function App() {
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
         
-        <header className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-900 pb-6">
-          <div className="space-y-1">
+        <motion.header
+          variants={staggerContainer(0.1)}
+          initial="hidden"
+          animate="show"
+          className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-900 pb-6"
+        >
+          <motion.div variants={fadeUpItem} className="space-y-1">
             <div className="flex items-center gap-2.5">
-              <div className="p-2.5 bg-gradient-to-tr from-emerald-500 to-teal-400 rounded-2xl text-white shadow-md shadow-emerald-500/10">
+              <motion.div
+                whileHover={{ rotate: [0, -12, 12, -6, 0], scale: 1.08 }}
+                transition={{ duration: 0.6 }}
+                className="p-2.5 bg-gradient-to-tr from-emerald-500 to-teal-400 rounded-2xl text-white shadow-md shadow-emerald-500/10"
+              >
                 <Sparkles className="h-6 w-6 animate-pulse-fast" />
-              </div>
+              </motion.div>
               <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
                 HabitFlow
               </h1>
@@ -204,40 +222,52 @@ export default function App() {
             <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
               Build tiny habits, accomplish massive consistency.
             </p>
-          </div>
+          </motion.div>
 
-          <div className="flex items-center gap-3">
+          <motion.div variants={fadeUpItem} className="flex items-center gap-3">
             <div className="hidden md:flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm font-semibold text-slate-600 dark:text-slate-300 shadow-sm select-none">
               <CalendarIcon className="h-4.5 w-4.5 text-emerald-500" />
               <span>{formatLocalDate(todayStr, { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' })}</span>
             </div>
 
             <div className="flex items-center gap-2">
-              <button
+              <motion.button
+                whileHover={{ scale: 1.1, y: -2 }}
+                whileTap={{ scale: 0.92 }}
+                transition={springSnappy}
                 onClick={handleExport}
-                className="p-2.5 rounded-xl bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 shadow-sm hover:scale-105 transition-all cursor-pointer"
+                className="p-2.5 rounded-xl bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 shadow-sm transition-colors cursor-pointer"
                 title="Export Backup"
               >
                 <Download className="h-4.5 w-4.5" />
-              </button>
-              
-              <label
-                className="p-2.5 rounded-xl bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 shadow-sm hover:scale-105 transition-all cursor-pointer"
+              </motion.button>
+
+              <motion.label
+                whileHover={{ scale: 1.1, y: -2 }}
+                whileTap={{ scale: 0.92 }}
+                transition={springSnappy}
+                className="p-2.5 rounded-xl bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 shadow-sm transition-colors cursor-pointer"
                 title="Import Backup"
               >
                 <Upload className="h-4.5 w-4.5" />
                 <input type="file" accept=".json" onChange={handleImport} className="hidden" />
-              </label>
+              </motion.label>
             </div>
 
             <ThemeToggle />
-          </div>
-        </header>
+          </motion.div>
+        </motion.header>
 
         <StatsPanel habits={habits} />
 
         <main className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <section className="lg:col-span-7 space-y-6">
+          <motion.section
+            variants={slideInItem('left')}
+            initial="hidden"
+            whileInView="show"
+            viewport={viewportOnce}
+            className="lg:col-span-7 space-y-6"
+          >
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
               <div className="flex items-center justify-between mb-6 pb-4 border-b border-slate-100 dark:border-slate-800/60">
                 <div>
@@ -255,19 +285,31 @@ export default function App() {
                 todayStr={todayStr}
               />
             </div>
-          </section>
+          </motion.section>
 
-          <section className="lg:col-span-5 space-y-6">
+          <motion.section
+            variants={slideInItem('right')}
+            initial="hidden"
+            whileInView="show"
+            viewport={viewportOnce}
+            className="lg:col-span-5 space-y-6"
+          >
             <Heatmap habits={habits} />
-          </section>
+          </motion.section>
         </main>
 
-        <footer className="pt-8 border-t border-slate-250 dark:border-slate-900 text-center flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-slate-400 dark:text-slate-500 font-medium">
+        <motion.footer
+          variants={scaleInItem}
+          initial="hidden"
+          whileInView="show"
+          viewport={viewportOnce}
+          className="pt-8 border-t border-slate-250 dark:border-slate-900 text-center flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-slate-400 dark:text-slate-500 font-medium"
+        >
           <p>© {new Date().getFullYear()} HabitFlow Dashboard. Built for CS Portfolio.</p>
           <p>
             Stay consistent. One check at a time.
           </p>
-        </footer>
+        </motion.footer>
       </div>
 
       <HabitForm

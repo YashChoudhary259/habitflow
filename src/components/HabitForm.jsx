@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { staggerContainer, fadeUpItem, springSnappy } from '../utils/motionPresets';
 
 const CATEGORIES = [
   { value: 'Fitness', label: '🏃‍♂️ Fitness' },
@@ -97,9 +98,15 @@ export default function HabitForm({ isOpen, onClose, onSubmit, habitToEdit = nul
             </div>
 
             {/* Form */}
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <motion.form
+              onSubmit={handleSubmit}
+              className="space-y-4"
+              variants={staggerContainer(0.07, 0.12)}
+              initial="hidden"
+              animate="show"
+            >
               {/* Name */}
-              <div>
+              <motion.div variants={fadeUpItem}>
                 <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
                   Habit Name *
                 </label>
@@ -116,10 +123,10 @@ export default function HabitForm({ isOpen, onClose, onSubmit, habitToEdit = nul
                   maxLength={50}
                 />
                 {error && <p className="text-xs text-red-500 mt-1">{error}</p>}
-              </div>
+              </motion.div>
 
               {/* Description */}
-              <div>
+              <motion.div variants={fadeUpItem}>
                 <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
                   Description / Motivation (Optional)
                 </label>
@@ -130,10 +137,10 @@ export default function HabitForm({ isOpen, onClose, onSubmit, habitToEdit = nul
                   className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all min-h-[70px] resize-none"
                   maxLength={120}
                 />
-              </div>
+              </motion.div>
 
               {/* Category */}
-              <div>
+              <motion.div variants={fadeUpItem}>
                 <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
                   Category
                 </label>
@@ -148,20 +155,23 @@ export default function HabitForm({ isOpen, onClose, onSubmit, habitToEdit = nul
                     </option>
                   ))}
                 </select>
-              </div>
+              </motion.div>
 
               {/* Color Selector */}
-              <div>
+              <motion.div variants={fadeUpItem}>
                 <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
                   Theme Color
                 </label>
                 <div className="flex gap-3">
                   {COLORS.map((col) => (
-                    <button
+                    <motion.button
                       key={col.name}
                       type="button"
+                      whileHover={{ scale: 1.2, rotate: 8 }}
+                      whileTap={{ scale: 0.9 }}
+                      transition={springSnappy}
                       onClick={() => setColor(col.name)}
-                      className={`h-8 w-8 rounded-full cursor-pointer transition-all duration-200 hover:scale-110 ${col.class
+                      className={`h-8 w-8 rounded-full cursor-pointer ${col.class
                         } ${color === col.name
                           ? 'ring-4 ring-offset-2 ring-slate-400 dark:ring-offset-slate-950'
                           : ''
@@ -170,25 +180,29 @@ export default function HabitForm({ isOpen, onClose, onSubmit, habitToEdit = nul
                     />
                   ))}
                 </div>
-              </div>
+              </motion.div>
 
               {/* Buttons */}
-              <div className="flex gap-3 pt-3">
-                <button
+              <motion.div variants={fadeUpItem} className="flex gap-3 pt-3">
+                <motion.button
                   type="button"
+                  whileHover={{ scale: 1.03 }}
+                  whileTap={{ scale: 0.97 }}
                   onClick={onClose}
                   className="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-semibold hover:bg-slate-50 dark:hover:bg-slate-850 transition-colors"
                 >
                   Cancel
-                </button>
-                <button
+                </motion.button>
+                <motion.button
                   type="submit"
+                  whileHover={{ scale: 1.03 }}
+                  whileTap={{ scale: 0.97 }}
                   className="flex-1 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-semibold shadow-md shadow-emerald-500/10 hover:shadow-lg transition-all focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:ring-offset-2"
                 >
                   {habitToEdit ? 'Save Changes' : 'Create Habit'}
-                </button>
-              </div>
-            </form>
+                </motion.button>
+              </motion.div>
+            </motion.form>
           </motion.div>
         </div>
       )}
