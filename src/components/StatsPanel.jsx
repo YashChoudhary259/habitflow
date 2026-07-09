@@ -1,8 +1,8 @@
 import React, { useMemo } from 'react';
-import { Flame, Trophy, TrendingUp, CheckCircle, Activity, Award } from 'lucide-react';
+import { Trophy, TrendingUp, CheckCircle, Activity, Award } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { getLocalDateString, addDays, formatLocalDate } from '../utils/dateHelpers';
-import { calculateCurrentStreak, calculateLongestStreak } from '../utils/streakHelpers';
+import { calculateLongestStreak } from '../utils/streakHelpers';
 
 /**
  * StatsPanel Component
@@ -13,10 +13,24 @@ export default function StatsPanel({ habits }) {
 
   // 1. Calculate general stats metrics
   const stats = useMemo(() => {
-    if (!habits || habits.length === 0) {
+    // Scan all habits (active and archived) for the peak streak achievement
+    let maxStreak = 0;
+    if (habits && habits.length > 0) {
+      habits.forEach((habit) => {
+        const longestStreak = calculateLongestStreak(habit.completedDates);
+        if (longestStreak > maxStreak) {
+          maxStreak = longestStreak;
+        }
+      });
+    }
+
+    // Filter to active habits for active metrics
+    const activeHabits = habits ? habits.filter(h => !h.isArchived) : [];
+
+    if (activeHabits.length === 0) {
       return {
         completionRate: 0,
-        bestStreak: 0,
+        bestStreak: maxStreak,
         mostConsistent: 'N/A',
         activeCount: 0,
       };
@@ -24,11 +38,10 @@ export default function StatsPanel({ habits }) {
 
     let totalPotentialCompletions = 0;
     let totalActualCompletions = 0;
-    let maxStreak = 0;
     let bestHabitName = 'N/A';
     let bestHabitRate = -1;
 
-    habits.forEach((habit) => {
+    activeHabits.forEach((habit) => {
       // Calculate days active since creation
       const [year, month, day] = habit.createdAt.split('-').map(Number);
       const createdDate = new Date(year, month - 1, day);
@@ -41,13 +54,6 @@ export default function StatsPanel({ habits }) {
 
       totalPotentialCompletions += daysActive;
       totalActualCompletions += habit.completedDates.length;
-
-      // Calculate streak
-      const currentStreak = calculateCurrentStreak(habit.completedDates, todayStr);
-      const longestStreak = calculateLongestStreak(habit.completedDates);
-      if (longestStreak > maxStreak) {
-        maxStreak = longestStreak;
-      }
 
       // Calculate consistency rate for this habit
       const rate = daysActive > 0 ? (habit.completedDates.length / daysActive) * 100 : 0;
@@ -65,24 +71,25 @@ export default function StatsPanel({ habits }) {
       completionRate: Math.min(completionRate, 100), // Cap at 100
       bestStreak: maxStreak,
       mostConsistent: bestHabitName,
-      activeCount: habits.length,
+      activeCount: activeHabits.length,
     };
   }, [habits, todayStr]);
 
   // 2. Prepare 7-day trend data for Recharts
   const chartData = useMemo(() => {
     const data = [];
+    const activeHabits = habits ? habits.filter(h => !h.isArchived) : [];
     // Go back 6 days to get a 7-day range ending today
     for (let i = 6; i >= 0; i--) {
       const dateStr = addDays(todayStr, -i);
 
       // Count completions on this date
-      const completions = habits.filter((habit) =>
+      const completions = activeHabits.filter((habit) =>
         habit.completedDates.includes(dateStr)
       ).length;
 
       // Rate = (completions / active habits) * 100
-      const totalActiveHabits = habits.length; // standardizing to all habits
+      const totalActiveHabits = activeHabits.length;
       const rate = totalActiveHabits > 0
         ? Math.round((completions / totalActiveHabits) * 100)
         : 0;

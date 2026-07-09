@@ -170,6 +170,7 @@ export default function App() {
           alert('Invalid backup file structure.');
         }
       } catch (err) {
+        console.error(err);
         alert('Error parsing JSON backup file.');
       }
     };
@@ -214,14 +215,14 @@ export default function App() {
             <div className="flex items-center gap-2">
               <button
                 onClick={handleExport}
-                className="p-2.5 rounded-xl bg-white dark:bg-slate-800 text-slate-650 dark:text-slate-350 border border-slate-200 dark:border-slate-700 shadow-sm hover:scale-105 transition-all cursor-pointer"
+                className="p-2.5 rounded-xl bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 shadow-sm hover:scale-105 transition-all cursor-pointer"
                 title="Export Backup"
               >
                 <Download className="h-4.5 w-4.5" />
               </button>
               
               <label
-                className="p-2.5 rounded-xl bg-white dark:bg-slate-800 text-slate-655 dark:text-slate-350 border border-slate-200 dark:border-slate-700 shadow-sm hover:scale-105 transition-all cursor-pointer"
+                className="p-2.5 rounded-xl bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 shadow-sm hover:scale-105 transition-all cursor-pointer"
                 title="Import Backup"
               >
                 <Upload className="h-4.5 w-4.5" />

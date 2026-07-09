@@ -3,10 +3,6 @@ import { useTheme } from '../context/ThemeContext';
 import { Sun, Moon } from 'lucide-react';
 import { motion } from 'framer-motion';
 
-/**
- * A beautiful, animated button to toggle between light and dark modes.
- * Uses Framer Motion for premium-feeling feedback on hover and click.
- */
 export default function ThemeToggle() {
   const { theme, toggleTheme } = useTheme();
 

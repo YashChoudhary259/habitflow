@@ -38,7 +38,7 @@ const COLOR_MAP = {
     badge: 'bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300',
     hover: 'hover:border-amber-300 dark:hover:border-amber-800',
     check: 'border-amber-400 dark:border-amber-600 focus:ring-amber-500',
-    checkActive: 'bg-emerald-500 border-emerald-500 text-white shadow-emerald-500/20'
+    checkActive: 'bg-amber-500 border-amber-500 text-white shadow-amber-500/20'
   },
   blue: {
     border: 'border-blue-100 dark:border-blue-950/30',

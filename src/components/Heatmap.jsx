@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { getLocalDateString, formatLocalDate, addDays } from '../utils/dateHelpers';
+import { getLocalDateString, formatLocalDate } from '../utils/dateHelpers';
 import { Calendar, Info } from 'lucide-react';
 
 /**
@@ -56,7 +56,7 @@ export default function Heatmap({ habits }) {
     if (count === 1) return 'bg-emerald-100 dark:bg-emerald-950/40 hover:bg-emerald-200 dark:hover:bg-emerald-900/50';
     if (count === 2) return 'bg-emerald-300 dark:bg-emerald-800/60 hover:bg-emerald-400 dark:hover:bg-emerald-700';
     if (count <= 4) return 'bg-emerald-500 dark:bg-emerald-600 hover:bg-emerald-600 dark:hover:bg-emerald-500';
-    return 'bg-emerald-750 dark:bg-emerald-450 hover:bg-emerald-800 dark:hover:bg-emerald-400';
+    return 'bg-emerald-700 dark:bg-emerald-400 hover:bg-emerald-800 dark:hover:bg-emerald-300';
   };
 
   // 4. Calculate month labels to display above columns
@@ -67,7 +67,7 @@ export default function Heatmap({ habits }) {
     weeks.forEach((week, index) => {
       // Look at the middle day of the week to decide month label placement
       const middleDateStr = week[3];
-      const [year, month, day] = middleDateStr.split('-').map(Number);
+      const [year, month] = middleDateStr.split('-').map(Number);
       const monthIndex = month - 1;
 
       if (monthIndex !== prevMonth) {
@@ -96,39 +96,39 @@ export default function Heatmap({ habits }) {
       </div>
 
       {/* Heatmap Area */}
-      <div className="relative">
-        {/* Month Labels */}
-        <div className="relative h-6 flex text-xs font-semibold text-slate-400 dark:text-slate-500 select-none">
-          {monthLabels.map((label, i) => {
-            // Estimate position: column width is 14px + gap 6px = 20px
-            const leftOffset = label.index * 20;
-            return (
-              <span
-                key={i}
-                className="absolute transition-all"
-                style={{ left: `${leftOffset}px` }}
-              >
-                {label.text}
-              </span>
-            );
-          })}
+      <div className="flex">
+        {/* Day of Week Labels (Static) */}
+        <div className="flex flex-col justify-between text-[10px] font-bold text-slate-450 dark:text-slate-555 h-[122px] pr-2.5 pt-0.5 select-none uppercase mt-6">
+          <span>Sun</span>
+          <span className="invisible">Mon</span>
+          <span>Tue</span>
+          <span className="invisible">Wed</span>
+          <span>Thu</span>
+          <span className="invisible">Fri</span>
+          <span>Sat</span>
         </div>
 
-        {/* Heatmap Grid wrapper */}
-        <div className="flex">
-          {/* Day of Week Labels */}
-          <div className="flex flex-col justify-between text-[10px] font-bold text-slate-450 dark:text-slate-555 h-[122px] pr-2.5 pt-0.5 select-none uppercase">
-            <span>Sun</span>
-            <span className="invisible">Mon</span>
-            <span>Tue</span>
-            <span className="invisible">Wed</span>
-            <span>Thu</span>
-            <span className="invisible">Fri</span>
-            <span>Sat</span>
+        {/* Scrollable Container for both Month Labels and Grid Columns */}
+        <div className="overflow-x-auto pb-2 flex-1 scrollbar-thin">
+          {/* Month Labels */}
+          <div className="relative h-6 text-xs font-semibold text-slate-400 dark:text-slate-500 select-none">
+            {monthLabels.map((label, i) => {
+              // Position: column width is 14px (h-3.5/w-3.5) + gap 6px (gap-1.5) = 20px
+              const leftOffset = label.index * 20;
+              return (
+                <span
+                  key={i}
+                  className="absolute transition-all"
+                  style={{ left: `${leftOffset}px` }}
+                >
+                  {label.text}
+                </span>
+              );
+            })}
           </div>
 
           {/* Grid columns */}
-          <div className="flex gap-1.5 overflow-x-auto pb-2 flex-1 scrollbar-thin">
+          <div className="flex gap-1.5">
             {weeks.map((week, colIndex) => (
               <div key={colIndex} className="flex flex-col gap-1.5 flex-shrink-0">
                 {week.map((dateStr) => {
@@ -176,7 +176,7 @@ export default function Heatmap({ habits }) {
           <div className="h-3 w-3 rounded-[2px] bg-emerald-100 dark:bg-emerald-950/40" />
           <div className="h-3 w-3 rounded-[2px] bg-emerald-300 dark:bg-emerald-800/60" />
           <div className="h-3 w-3 rounded-[2px] bg-emerald-500 dark:bg-emerald-600" />
-          <div className="h-3 w-3 rounded-[2px] bg-emerald-850 dark:bg-emerald-400" />
+          <div className="h-3 w-3 rounded-[2px] bg-emerald-700 dark:bg-emerald-400" />
           <span>More</span>
         </div>
       </div>
